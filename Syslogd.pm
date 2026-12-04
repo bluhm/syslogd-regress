@@ -68,6 +68,18 @@ sub new {
 	_make_abspath(\$self->{$_}) foreach (qw(conffile outfile outpipe));
 	_make_abspath(\$self->{ktracefile}) if $self->{chdir};
 
+	$self->create_conf();
+	return $self->create_out();
+}
+
+sub create_conf {
+	my $self = shift;
+
+	open(my $fh, '>', $self->{conffile})
+	    or die ref($self), " create conf file $self->{conffile} failed: $!";
+
+	return $self if $self->{emptyconf};
+
 	# substitute variables in config file
 	my $curdir = dirname($0) || ".";
 	my $objdir = getcwd();
@@ -78,8 +90,6 @@ sub new {
 	my $connectproto = $self->{connectproto};
 	my $connectport = $self->{connectport};
 
-	open(my $fh, '>', $self->{conffile})
-	    or die ref($self), " create conf file $self->{conffile} failed: $!";
 	# doas(1) and sudo log to authpriv, keep them out of the test logs
 	my $selector = "*.*;authpriv.none";
 	print $fh "$selector\t$self->{outfile}\n";
@@ -97,9 +107,10 @@ sub new {
 	$config .= $self->{conf} if $self->{conf};
 	$config =~ s/(\$[a-z]+)/$1/eeg;
 	print $fh $config;
-	close $fh;
 
-	return $self->create_out();
+	close $fh
+	    or die ref($self), " close conf file $self->{conffile} failed: $!";
+	return $self;
 }
 
 sub create_out {
@@ -278,7 +289,7 @@ sub down {
 		print STDERR "syslogd still running\n";
 	} while (time() < $end);
 
-	return;
+	croak ref($self), " syslogd still running after $timeout seconds";
 }
 
 sub fstat {
