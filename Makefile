@@ -3,7 +3,6 @@
 # The following ports must be installed for the regression tests:
 # p5-Socket6		Perl defines relating to AF_INET6 sockets
 # p5-IO-Socket-SSL	perl interface to SSL sockets
-# p5-BSD-Resource	BSD process resource limit and priority functions
 #
 # This package enables additional interoperability tests
 # rsyslog		syslog daemon supporting databases, TCP, SSL, RELP
@@ -14,12 +13,11 @@
 PERL_REQUIRE !=	perl -Mstrict -Mwarnings -e ' \
     eval { require Socket6 } or print $@; \
     eval { require IO::Socket::SSL } or print $@; \
-    eval { require BSD::Resource } or print $@; \
 '
 .if ! empty (PERL_REQUIRE)
 regress:
 	@echo "${PERL_REQUIRE}"
-	@echo 'run "pkg_add p5-Socket6 p5-IO-Socket-SSL p5-BSD-Resource"'
+	@echo 'run "pkg_add p5-Socket6 p5-IO-Socket-SSL"'
 	@echo SKIPPED
 .endif
 

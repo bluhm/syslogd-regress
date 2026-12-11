@@ -206,8 +206,8 @@ sub child {
 	@ktrace = ($self->{ktraceexec}, "-i", "-f", $self->{ktracefile})
 	    if $self->{ktraceexec};
 	my @ulimit;
-	if ($ENV{SUDO} && $self->{rlimit}) {
-		# doas(1) resets resource limits, set them again after it
+	if ($self->{rlimit}) {
+		# set resource limits after doas(1), it resets them
 		my %opt = (RLIMIT_NOFILE => "-n");
 		my @set = map {
 			$opt{$_} or die ref($self), " rlimit $_ not supported";
