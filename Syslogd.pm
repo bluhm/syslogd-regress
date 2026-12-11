@@ -100,7 +100,8 @@ sub create_conf {
 	# doas(1) and sudo log to authpriv, keep them out of the test logs
 	my $selector = "*.*;authpriv.none";
 	print $fh "$selector\t$self->{outfile}\n";
-	print $fh "$selector\t|dd of=$self->{outpipe}\n" unless $self->{nopipe};
+	print $fh "$selector\t|dd bs=65536 of=$self->{outpipe}\n"
+	    unless $self->{nopipe};
 	print $fh "$selector\t/dev/console\n" unless $self->{noconsole};
 	print $fh "$selector\tsyslogd-regress\n" unless $self->{nouser};
 	my $memory = $self->{memory};
@@ -333,29 +334,31 @@ sub kill_syslogd {
 	my $sig = shift // 'TERM';
 	my $ppid = shift // $self->{pid};
 
-	# find syslogd child of privsep parent
-	my @cmd = ("ps", "-ww", "-p", $ppid, "-U", "_syslogd",
-	    "-o", "pid,ppid,comm", );
+	# find syslogd privsep child below $ppid, sudo(8) may fork in between
+	my @cmd = ("ps", "-ww", "-ax", "-o", "pid,ppid,user,comm");
 	open(my $ps, '-|', @cmd)
 	    or die ref($self), " open pipe from '@cmd' failed: $!";
-	my @pslist;
-	my @pshead = split(' ', scalar <$ps>);
+	my (%parent, @syslogd);
+	scalar <$ps>;
 	while (<$ps>) {
-		s/\s+$//;
-		my %h;
-		@h{@pshead} = split(' ', $_, scalar @pshead);
-		push @pslist, \%h;
+		my ($pid, $parent, $user, $comm) = split(' ', $_, 4);
+		chomp $comm;
+		$parent{$pid} = $parent;
+		push @syslogd, $pid
+		    if $user eq "_syslogd" && $comm eq "syslogd";
 	}
 	close($ps) or die ref($self), $! ?
 	    " close pipe from '@cmd' failed: $!" :
 	    " command '@cmd' failed: $?";
-	my @pschild =
-	    grep { $_->{PPID} == $ppid && $_->{COMMAND} eq "syslogd" } @pslist;
+	my @pschild = grep {
+		my $p = $_;
+		$p = $parent{$p} while defined($p) && $p > 1 && $p != $ppid;
+		defined($p) && $p == $ppid;
+	} @syslogd;
 	@pschild == 1
-	    or die ref($self), " not one privsep child: ",
-	    join(" ", map { $_->{PID} } @pschild);
+	    or die ref($self), " not one privsep child: @pschild";
 
-	return Proc::kill($self, $sig, $pschild[0]{PID});
+	return Proc::kill($self, $sig, $pschild[0]);
 }
 
 my $rotate_num = 0;
