@@ -334,31 +334,8 @@ sub kill_syslogd {
 	my $sig = shift // 'TERM';
 	my $ppid = shift // $self->{pid};
 
-	# find syslogd privsep child below $ppid, sudo(8) may fork in between
-	my @cmd = ("ps", "-ww", "-ax", "-o", "pid,ppid,user,comm");
-	open(my $ps, '-|', @cmd)
-	    or die ref($self), " open pipe from '@cmd' failed: $!";
-	my (%parent, @syslogd);
-	scalar <$ps>;
-	while (<$ps>) {
-		my ($pid, $parent, $user, $comm) = split(' ', $_, 4);
-		chomp $comm;
-		$parent{$pid} = $parent;
-		push @syslogd, $pid
-		    if $user eq "_syslogd" && $comm eq "syslogd";
-	}
-	close($ps) or die ref($self), $! ?
-	    " close pipe from '@cmd' failed: $!" :
-	    " command '@cmd' failed: $?";
-	my @pschild = grep {
-		my $p = $_;
-		$p = $parent{$p} while defined($p) && $p > 1 && $p != $ppid;
-		defined($p) && $p == $ppid;
-	} @syslogd;
-	@pschild == 1
-	    or die ref($self), " not one privsep child: @pschild";
-
-	return Proc::kill($self, $sig, $pschild[0]);
+	return Proc::kill($self, $sig,
+	    $self->child_pid("syslogd", "_syslogd", $ppid));
 }
 
 my $rotate_num = 0;

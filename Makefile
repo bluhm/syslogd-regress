@@ -31,6 +31,12 @@ REGRESS_TARGETS =	${ARGS:S/^/run-/}
 .if ! exists(/usr/local/sbin/rsyslogd)
 REGRESS_SKIP_TARGETS =	${REGRESS_TARGETS:Mrun-args-rsyslog*}
 .endif
+.if ! empty(SUDO:M*sudo)
+# With use_pty, sudo(8) suspends the whole job when its command stops.
+REGRESS_SKIP_TARGETS +=	run-args-memory-overflow-cont.pl \
+			run-args-memory-read-cont.pl \
+			run-args-ttymsg-delay.pl
+.endif
 LDFLAGS +=		-lutil
 CLEANFILES +=		*.log *.log.? *.conf ktrace.out stamp-* *.pid
 CLEANFILES +=		*.out *.sock *.ktrace *.fstat ttylog *.ph */*.ph
