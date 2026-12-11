@@ -22,8 +22,8 @@ our %args = (
     syslogd => {
 	options => ["-u"],
 	conf => join("", map { "*.*\t\$objdir/file-$_.log\n" } 0..19),
-	rlimit => {
-	    RLIMIT_NOFILE => 30,
+	ulimit => {
+	    n => 30,	# open files
 	},
 	loggrep => {
 	    # If not in startup, each failed PRIV_OPEN_LOG is logged

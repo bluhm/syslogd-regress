@@ -208,13 +208,10 @@ sub child {
 	@ktrace = ($self->{ktraceexec}, "-i", "-f", $self->{ktracefile})
 	    if $self->{ktraceexec};
 	my @ulimit;
-	if ($self->{rlimit}) {
+	if ($self->{ulimit}) {
 		# set resource limits after doas(1), it resets them
-		my %opt = (RLIMIT_NOFILE => "-n");
-		my @set = map {
-			$opt{$_} or die ref($self), " rlimit $_ not supported";
-			"ulimit -S $opt{$_} $self->{rlimit}{$_}"
-		} sort keys %{$self->{rlimit}};
+		my @set = map { "ulimit -S -$_ $self->{ulimit}{$_}" }
+		    sort keys %{$self->{ulimit}};
 		@ulimit = ("sh", "-c", join(" && ", @set, 'exec "$@"'), "sh");
 	}
 	my @cmd = (@sudo, @libevent, @ulimit, @ktrace, $self->{execfile},

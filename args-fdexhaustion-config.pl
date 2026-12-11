@@ -14,8 +14,8 @@ use warnings;
 our %args = (
     syslogd => {
 	conf => join("", map { "*.*\t\$objdir/file-$_.log\n" } 0..19),
-	rlimit => {
-	    RLIMIT_NOFILE => 30,
+	ulimit => {
+	    n => 30,	# open files
 	},
 	loggrep => {
 	    qr/syslogd: receive_fd: recvmsg: Message too long/ => 6+1,
