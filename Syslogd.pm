@@ -325,8 +325,26 @@ sub _make_abspath {
 	return $file;
 }
 
+# sudo(8) with use_pty signals the process group, which would also
+# hit the syslogd child and dd(1) of the pipe, use the privsep parent
+sub privsep_pid {
+	my $self = shift;
+
+	return eval { $self->child_pid("syslogd-parent") } // $self->{pid};
+}
+
 sub kill_privsep {
-	return Proc::kill(@_);
+	my $self = shift;
+	my $sig = shift // 'TERM';
+
+	return Proc::kill($self, $sig, $self->privsep_pid());
+}
+
+sub kill_child {
+	my $self = shift;
+
+	Proc::kill_children($self->privsep_pid());
+	return $self;
 }
 
 sub kill_syslogd {
