@@ -168,3 +168,10 @@ libevent:
 	cd ${.CURDIR} && EVENT_NOPOLL=1 EVENT_NOSELECT=1 ${MAKE} regress
 
 .include <bsd.regress.mk>
+
+# h2ph(1) running as root creates sys/ owned by root
+# must come after the .include: <bsd.prog.mk> contains .if !target(clean)
+clean: clean-ph
+
+clean-ph:
+	${SUDO} rm -rf -- ${.OBJDIR}/sys
