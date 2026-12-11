@@ -80,18 +80,20 @@ sub new {
 
 	open(my $fh, '>', $self->{conffile})
 	    or die ref($self), " create conf file $self->{conffile} failed: $!";
-	print $fh "*.*\t$self->{outfile}\n";
-	print $fh "*.*\t|dd of=$self->{outpipe}\n" unless $self->{nopipe};
-	print $fh "*.*\t/dev/console\n" unless $self->{noconsole};
-	print $fh "*.*\tsyslogd-regress\n" unless $self->{nouser};
+	# doas(1) and sudo log to authpriv, keep them out of the test logs
+	my $selector = "*.*;authpriv.none";
+	print $fh "$selector\t$self->{outfile}\n";
+	print $fh "$selector\t|dd of=$self->{outpipe}\n" unless $self->{nopipe};
+	print $fh "$selector\t/dev/console\n" unless $self->{noconsole};
+	print $fh "$selector\tsyslogd-regress\n" unless $self->{nouser};
 	my $memory = $self->{memory};
-	print $fh "*.*\t:$memory->{size}:$memory->{name}\n" if $memory;
+	print $fh "$selector\t:$memory->{size}:$memory->{name}\n" if $memory;
 	my $loghost = $self->{loghost};
 	unless ($loghost) {
 		$loghost = '@$connectaddr';
 		$loghost .= ':$connectport' if $connectport;
 	}
-	my $config = "*.*\t$loghost\n";
+	my $config = "$selector\t$loghost\n";
 	$config .= $self->{conf} if $self->{conf};
 	$config =~ s/(\$[a-z]+)/$1/eeg;
 	print $fh $config;
