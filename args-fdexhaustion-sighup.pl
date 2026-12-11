@@ -21,7 +21,7 @@ our %args = (
     },
     syslogd => {
 	options => ["-u"],
-	conf => join("", map { "*.*\t\$objdir/file-$_.log\n" } 0..19),
+	conf => join("", map { "\$selector\t\$objdir/file-$_.log\n" } 0..19),
 	ulimit => {
 	    n => 30,	# open files
 	},
