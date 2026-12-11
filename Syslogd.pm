@@ -22,6 +22,7 @@ package Syslogd;
 use parent 'Proc';
 use Carp;
 use Cwd;
+use Errno qw(ENOENT);
 use File::Basename;
 use File::Copy;
 use File::Temp qw(tempfile tempdir);
@@ -74,6 +75,12 @@ sub new {
 
 sub create_conf {
 	my $self = shift;
+
+	if ($self->{noconf}) {
+		unlink $self->{conffile} or $!{ENOENT} || die ref($self),
+		    " unlink conf file $self->{conffile} failed: $!";
+		return $self;
+	}
 
 	open(my $fh, '>', $self->{conffile})
 	    or die ref($self), " create conf file $self->{conffile} failed: $!";
