@@ -207,38 +207,6 @@ sub down {
 	return $self;
 }
 
-# find process below $ppid, sudo(8) may fork in between
-sub child_pid {
-	my $self = shift;
-	my $comm = shift;
-	my $user = shift;
-	my $ppid = shift // $self->{pid};
-
-	my @cmd = ("ps", "-ww", "-ax", "-o", "pid,ppid,user,comm");
-	open(my $ps, '-|', @cmd)
-	    or die ref($self), " open pipe from '@cmd' failed: $!";
-	my (%parent, @procs);
-	scalar <$ps>;
-	while (my $line = <$ps>) {
-		my ($pid, $parent, $u, $c) = split(' ', $line, 4);
-		chomp $c;
-		$parent{$pid} = $parent;
-		push @procs, $pid
-		    if $c eq $comm && (!defined($user) || $u eq $user);
-	}
-	close($ps) or die ref($self), $! ?
-	    " close pipe from '@cmd' failed: $!" :
-	    " command '@cmd' failed: $?";
-	my @found = grep {
-		my $p = $_;
-		$p = $parent{$p} while defined($p) && $p > 1 && $p != $ppid;
-		defined($p) && $p == $ppid;
-	} @procs;
-	@found == 1
-	    or die ref($self), " not one $comm process: @found";
-	return $found[0];
-}
-
 sub kill_child {
 	my $self = shift;
 	kill_children($self->{pid});

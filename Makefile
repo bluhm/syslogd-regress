@@ -7,6 +7,9 @@
 # This package enables additional interoperability tests
 # rsyslog		syslog daemon supporting databases, TCP, SSL, RELP
 #
+# Use doas(1) as SUDO.  sudo(8) works only with "Defaults !use_pty"
+# in sudoers(5), as the tests send signals to the command's pid.
+#
 # Check wether all required perl packages are installed.  If some
 # are missing print a warning and skip the tests, but do not fail.
 
@@ -30,12 +33,6 @@ ARGS !=			cd ${.CURDIR} && ls args-*.pl
 REGRESS_TARGETS =	${ARGS:S/^/run-/}
 .if ! exists(/usr/local/sbin/rsyslogd)
 REGRESS_SKIP_TARGETS =	${REGRESS_TARGETS:Mrun-args-rsyslog*}
-.endif
-.if ! empty(SUDO:M*sudo)
-# With use_pty, sudo(8) suspends the whole job when its command stops.
-REGRESS_SKIP_TARGETS +=	run-args-memory-overflow-cont.pl \
-			run-args-memory-read-cont.pl \
-			run-args-ttymsg-delay.pl
 .endif
 LDFLAGS +=		-lutil
 CLEANFILES +=		*.log *.log.? *.conf ktrace.out stamp-* *.pid
