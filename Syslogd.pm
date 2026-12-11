@@ -1,4 +1,4 @@
-#	$OpenBSD: Syslogd.pm,v 1.27 2026/06/11 16:51:14 bluhm Exp $
+#	$OpenBSD: Syslogd.pm,v 1.28 2026/12/11 22:43:46 bluhm Exp $
 
 # Copyright (c) 2010-2026 Alexander Bluhm <bluhm@openbsd.org>
 # Copyright (c) 2014 Florian Riehm <mail@friehm.de>

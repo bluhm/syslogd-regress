@@ -1,4 +1,4 @@
-#	$OpenBSD: Makefile,v 1.37 2025/01/23 15:23:28 bluhm Exp $
+#	$OpenBSD: Makefile,v 1.38 2026/12/11 22:43:46 bluhm Exp $
 
 # The following ports must be installed for the regression tests:
 # p5-Socket6		Perl defines relating to AF_INET6 sockets
