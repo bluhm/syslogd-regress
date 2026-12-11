@@ -1,6 +1,6 @@
 #	$OpenBSD: Syslogd.pm,v 1.27 2026/06/11 16:51:14 bluhm Exp $
 
-# Copyright (c) 2010-2020 Alexander Bluhm <bluhm@openbsd.org>
+# Copyright (c) 2010-2026 Alexander Bluhm <bluhm@openbsd.org>
 # Copyright (c) 2014 Florian Riehm <mail@friehm.de>
 #
 # Permission to use, copy, modify, and distribute this software for any
@@ -198,7 +198,10 @@ sub child {
 	foreach (qw(EVENT_NOKQUEUE EVENT_NOPOLL EVENT_NOSELECT)) {
 		push @libevent, "$_=1" if delete $ENV{$_};
 	}
-	push @libevent, "EVENT_SHOW_METHOD=1" if @libevent;
+	if (@libevent) {
+		push @libevent, "EVENT_SHOW_METHOD=1";
+		unshift @libevent, "env" if $ENV{SUDO};
+	}
 	my @ktrace;
 	@ktrace = ($self->{ktraceexec}, "-i", "-f", $self->{ktracefile})
 	    if $self->{ktraceexec};
