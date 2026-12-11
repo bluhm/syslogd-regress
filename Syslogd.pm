@@ -100,8 +100,7 @@ sub create_conf {
 	# doas(1) and sudo log to authpriv, keep them out of the test logs
 	my $selector = "*.*;authpriv.none";
 	print $fh "$selector\t$self->{outfile}\n";
-	print $fh "$selector\t|dd bs=65536 of=$self->{outpipe}\n"
-	    unless $self->{nopipe};
+	print $fh "$selector\t|dd of=$self->{outpipe}\n" unless $self->{nopipe};
 	print $fh "$selector\t/dev/console\n" unless $self->{noconsole};
 	print $fh "$selector\tsyslogd-regress\n" unless $self->{nouser};
 	my $memory = $self->{memory};
